@@ -1,6 +1,5 @@
 package com.example.itu_gpa_app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -11,28 +10,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Ink,
-    background = Coal,
-    onBackground = Color.White,
-    surface = Charcoal,
-    onSurface = Color.White,
-    surfaceVariant = DarkLine,
-    onSurfaceVariant = Smoke,
-    outline = DarkLine,
+    primary = MintSoft,
+    onPrimary = GreenCoal,
+    background = GreenCoal,
+    onBackground = MintText,
+    surface = ForestCharcoal,
+    onSurface = MintText,
+    surfaceVariant = ForestDarkLine,
+    onSurfaceVariant = SageSmoke,
+    outline = ForestDarkLine,
     error = Color(0xFFFFB4AB)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Ink,
+    primary = ForestGreen,
     onPrimary = PureWhite,
-    background = Paper,
-    onBackground = Ink,
+    background = SageLight,
+    onBackground = ForestDarkText,
     surface = PureWhite,
-    onSurface = Ink,
-    surfaceVariant = Color(0xFFEFEFEC),
-    onSurfaceVariant = Graphite,
-    outline = Line,
+    onSurface = ForestDarkText,
+    surfaceContainer = PureWhite,
+    surfaceContainerHigh = PureWhite,
+    surfaceVariant = SageTint,
+    onSurfaceVariant = SageGraphite,
+    outline = SageLine,
+    outlineVariant = Color(0xFFE7ECE8),
+    primaryContainer = SageSelected,
+    onPrimaryContainer = ForestDarkText,
     error = ErrorRed
 )
 
@@ -43,12 +47,13 @@ private val AppShapes = Shapes(
 )
 
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun ITU_GPA_AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         shapes = AppShapes,
         content = content

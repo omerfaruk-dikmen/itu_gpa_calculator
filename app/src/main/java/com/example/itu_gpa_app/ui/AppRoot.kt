@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -128,7 +131,7 @@ private fun AuthScreen(state: AppUiState, viewModel: AppViewModel) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(32.dp))
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
@@ -136,7 +139,7 @@ private fun AuthScreen(state: AppUiState, viewModel: AppViewModel) {
                 label = { Text("E-posta") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -148,18 +151,18 @@ private fun AuthScreen(state: AppUiState, viewModel: AppViewModel) {
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (email.isNotBlank() && password.length >= 6) submit() }),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             )
             state.error?.let {
                 Spacer(Modifier.height(12.dp))
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
             Button(
                 onClick = submit,
                 enabled = !state.loading && email.isNotBlank() && password.length >= 6,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             ) {
                 if (state.loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(if (state.registerMode) "Hesap oluştur" else "Giriş yap")
@@ -235,7 +238,7 @@ private fun PlanSelectionScreen(state: AppUiState, viewModel: AppViewModel) {
                         Text(if (state.selectionStep == SelectionStep.Faculty) "Fakülte ara" else "Program ara")
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(14.dp)
                 )
                 Spacer(Modifier.height(16.dp))
             }
@@ -266,7 +269,7 @@ private fun PlanSelectionScreen(state: AppUiState, viewModel: AppViewModel) {
                 )
                 state.selectionStep == SelectionStep.Faculty -> LazyColumn(
                     contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(filteredFaculties, key = { it }) { faculty ->
                         FacultyRow(faculty) { viewModel.selectFaculty(faculty) }
@@ -274,7 +277,7 @@ private fun PlanSelectionScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
                 state.selectionStep == SelectionStep.Program -> LazyColumn(
                     contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(filteredPrograms, key = { it.id }) { program ->
                         ProgramRow(program) { viewModel.selectProgram(program) }
@@ -282,7 +285,7 @@ private fun PlanSelectionScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
                 else -> LazyColumn(
                     contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(state.plans, key = { it.id }) { plan ->
                         PlanRow(plan) { viewModel.choosePlan(plan) }
@@ -300,7 +303,7 @@ private fun FacultyRow(faculty: String, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("FAKÜLTE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
@@ -318,7 +321,7 @@ private fun ProgramRow(program: Program, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(program.code, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
@@ -337,7 +340,7 @@ private fun PlanRow(plan: Plan, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("Seç", style = MaterialTheme.typography.labelLarge)
         }
@@ -346,7 +349,7 @@ private fun PlanRow(plan: Plan, onClick: () -> Unit) {
 
 @Composable
 private fun ListSkeleton() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(5) {
             Box(
                 Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(20.dp))
@@ -397,22 +400,37 @@ private fun HomeScreen(state: AppUiState, viewModel: AppViewModel) {
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
                 GpaHero(state.courses, state.grades)
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(14.dp))
                 Text("Yarıyıllar", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(semesters) { semester ->
+                        val selected = semester == state.selectedSemester
                         FilterChip(
-                            selected = semester == state.selectedSemester,
+                            modifier = Modifier.height(40.dp),
+                            selected = selected,
                             onClick = { viewModel.selectSemester(semester) },
-                            label = { Text("$semester. yarıyıl") }
+                            label = { Text("$semester. yarıyıl") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            border = BorderStroke(
+                                .5.dp,
+                                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .35f)
+                                else MaterialTheme.colorScheme.outline
+                            )
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             item {
                 SemesterSummary(semesterCourses, state.grades, state.selectedSemester)
@@ -429,19 +447,20 @@ private fun GpaHero(courses: List<PlanCourse>, grades: Map<Long, String>) {
     val gpa = GpaCalculator.calculate(courses, grades)
     val gradedCredits = GpaCalculator.gradedCredits(courses, grades)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
-        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(24.dp)) {
-            Text("GENEL ORTALAMA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .65f))
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+            Text("GENEL ORTALAMA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(6.dp))
+            Text(gpa?.format() ?: "—", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
-            Text(gpa?.format() ?: "—", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onPrimary)
-            Spacer(Modifier.height(12.dp))
             Text(
                 if (gpa == null) "İlk notunu ekleyerek hesaplamaya başla."
                 else "${gradedCredits.creditText()} kredi değerlendirildi",
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .72f)
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -450,7 +469,7 @@ private fun GpaHero(courses: List<PlanCourse>, grades: Map<Long, String>) {
 @Composable
 private fun SemesterSummary(courses: List<PlanCourse>, grades: Map<Long, String>, semester: Int) {
     val gpa = GpaCalculator.calculate(courses, grades)
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
             Text("$semester. yarıyıl", style = MaterialTheme.typography.headlineMedium)
             Text("${courses.size} ders", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -468,9 +487,10 @@ private fun CourseRow(course: PlanCourse, grade: String?, onGrade: (String?) -> 
     Card(
         modifier = Modifier.fillMaxWidth().animateContentSize(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(course.code ?: "SEÇMELİ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(3.dp))
@@ -478,23 +498,37 @@ private fun CourseRow(course: PlanCourse, grade: String?, onGrade: (String?) -> 
                 Spacer(Modifier.height(6.dp))
                 Text("${course.credit.creditText()} kredi", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(12.dp))
             Box {
+                val gradeShape = RoundedCornerShape(10.dp)
                 Box(
-                    Modifier.clip(RoundedCornerShape(8.dp))
-                        .background(if (grade == null) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary)
+                    Modifier.clip(gradeShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(
+                            width = 1.dp,
+                            color = if (grade == null) MaterialTheme.colorScheme.outline
+                            else MaterialTheme.colorScheme.primary.copy(alpha = .45f),
+                            shape = gradeShape
+                        )
                         .clickable { expanded = true }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 11.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     val point = if (grade != null) GpaCalculator.gradePoints[grade] else null
                     val text = if (grade != null && point != null) String.format(Locale.US, "%s (%.2f)", grade, point) else "Not Seç"
-                    Text(text, color = if (grade == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (grade == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
                 }
                 DropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
-                    modifier = Modifier.heightIn(max = 280.dp)
+                    modifier = Modifier.heightIn(max = 280.dp),
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     DropdownMenuItem(
                         text = { Text("- (Notu Kaldır)") },
