@@ -1,0 +1,3 @@
+sdk.dir=C\:\\path\\to\\Android\\Sdk
+supabase.url=https://your-project.supabase.co/
+supabase.publishableKey=sb_publishable_your_key
