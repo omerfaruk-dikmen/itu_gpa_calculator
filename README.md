@@ -1,19 +1,23 @@
 # İTÜ GPA
 
-İTÜ öğrencilerinin müfredat planlarını, harf notlarını ve dönem/genel GPA değerlerini takip etmesi için Jetpack Compose uygulaması.
+İTÜ GPA, İstanbul Teknik Üniversitesi öğrencilerinin bölümlerine ait ders planlarını görüntüleyerek dönem ve genel not ortalamalarını hesaplayabilmesi için geliştirilmiş bir Android uygulamasıdır.
 
-## Supabase kurulumu
+## Özellikler
 
-1. Supabase Dashboard → Authentication → Sign In / Providers → Email bölümünde **Confirm email** seçeneğini kapatın. Uygulama kayıt sonrasında anında oturum bekler.
-2. [`supabase_setup.sql`](supabase_setup.sql) dosyasını SQL Editor'da çalıştırın.
-3. Son sorgudaki `imported_program_count` sıfırsa katalog importunu tamamlayın.
-4. `local.properties.example` dosyasındaki alanları yerel `local.properties` dosyasına ekleyin.
+- E-posta ile kayıt olma ve giriş yapma
+- Fakülte, bölüm ve ders planı seçimi
+- Derslere harf notu girme
+- Dönem ve genel GPA hesaplama
+- Seçilen planın ve notların kullanıcı hesabında saklanması
 
-Uygulamada yalnızca publishable key bulunur. Secret veya service-role key mobil uygulamaya eklenmemelidir.
+## Teknik Bilgiler
 
-## Derleme
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-```
+- **Kotlin** ve **Jetpack Compose** ile modern Android arayüzü
+- **Material 3** bileşenleri
+- **MVVM** yaklaşımı, `ViewModel` ve `StateFlow` ile arayüz durumu yönetimi
+- **Coroutines** ile asenkron işlemler
+- Veri erişimini ayıran **Repository** katmanı
+- **Retrofit** ve **OkHttp** ile Supabase REST API entegrasyonu
+- Supabase Authentication ve PostgreSQL tabanlı veri saklama
+- Oturum bilgilerinin `EncryptedSharedPreferences` ile güvenli biçimde saklanması
+- **JUnit** ve **MockWebServer** ile birim ve API sözleşme testleri
