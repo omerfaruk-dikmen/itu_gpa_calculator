@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,10 +34,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -371,7 +373,6 @@ private fun EmptyCatalog(title: String, detail: String, onRetry: (() -> Unit)?) 
 @Composable
 private fun HomeScreen(state: AppUiState, viewModel: AppViewModel) {
     val snackbar = remember { SnackbarHostState() }
-    var selectedCourse by remember { mutableStateOf<PlanCourse?>(null) }
     val semesters = remember(state.courses) { state.courses.map { it.semester }.distinct().sorted() }
     val semesterCourses = state.courses.filter { it.semester == state.selectedSemester }
 
@@ -417,18 +418,9 @@ private fun HomeScreen(state: AppUiState, viewModel: AppViewModel) {
                 SemesterSummary(semesterCourses, state.grades, state.selectedSemester)
             }
             items(semesterCourses, key = { it.id }) { course ->
-                CourseRow(course, state.grades[course.id]) { selectedCourse = course }
+                CourseRow(course, state.grades[course.id]) { grade -> viewModel.setGrade(course.id, grade) }
             }
         }
-    }
-
-    selectedCourse?.let { course ->
-        GradeSheet(
-            course = course,
-            selectedGrade = state.grades[course.id],
-            onDismiss = { selectedCourse = null },
-            onGrade = { grade -> viewModel.setGrade(course.id, grade); selectedCourse = null }
-        )
     }
 }
 
@@ -471,9 +463,10 @@ private fun SemesterSummary(courses: List<PlanCourse>, grades: Map<Long, String>
 }
 
 @Composable
-private fun CourseRow(course: PlanCourse, grade: String?, onClick: () -> Unit) {
+private fun CourseRow(course: PlanCourse, grade: String?, onGrade: (String?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
     Card(
-        modifier = Modifier.fillMaxWidth().animateContentSize().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
@@ -486,35 +479,35 @@ private fun CourseRow(course: PlanCourse, grade: String?, onClick: () -> Unit) {
                 Text("${course.credit.creditText()} kredi", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(16.dp))
-            Box(
-                Modifier.size(54.dp).clip(CircleShape)
-                    .background(if (grade == null) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(grade ?: "+", color = if (grade == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-private fun GradeSheet(course: PlanCourse, selectedGrade: String?, onDismiss: () -> Unit, onGrade: (String?) -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp)) {
-            Text(course.code ?: "Seçmeli ders", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(course.name, style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.height(24.dp))
-            FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GpaCalculator.gradePoints.keys.forEach { grade ->
-                    FilterChip(selected = grade == selectedGrade, onClick = { onGrade(grade) }, label = { Text(grade) })
+            Box {
+                Box(
+                    Modifier.clip(RoundedCornerShape(8.dp))
+                        .background(if (grade == null) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary)
+                        .clickable { expanded = true }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val point = if (grade != null) GpaCalculator.gradePoints[grade] else null
+                    val text = if (grade != null && point != null) String.format(Locale.US, "%s (%.2f)", grade, point) else "Not Seç"
+                    Text(text, color = if (grade == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.heightIn(max = 280.dp)
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("- (Notu Kaldır)") },
+                        onClick = { onGrade(null); expanded = false }
+                    )
+                    GpaCalculator.gradePoints.forEach { (g, p) ->
+                        DropdownMenuItem(
+                            text = { Text(String.format(Locale.US, "%s (%.2f)", g, p)) },
+                            onClick = { onGrade(g); expanded = false }
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            if (selectedGrade != null) {
-                OutlinedButton(onClick = { onGrade(null) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Notu kaldır") }
-            }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }
